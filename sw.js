@@ -1,4 +1,4 @@
-var CACHE='rents-v1';
+var CACHE='rents-v2';
 var ASSETS=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}).then(function(){return self.skipWaiting()}));
@@ -8,9 +8,19 @@ self.addEventListener('activate',function(e){
 });
 self.addEventListener('fetch',function(e){
   var req=e.request;
-  if(req.method!=='POST'&&req.url.indexOf('script.google.com')<0&&req.url.indexOf('googleusercontent')<0){
-    e.respondWith(caches.match(req).then(function(hit){return hit||fetch(req).then(function(res){return res}).catch(function(){return caches.match('index.html')})}));
+  if(req.method!=='GET'){return}
+  if(req.mode==='navigate'){
+    e.respondWith(fetch(req).then(function(res){
+      var copy=res.clone();
+      caches.open(CACHE).then(function(c){c.put('index.html',copy)});
+      return res;
+    }).catch(function(){return caches.match('index.html')}));
     return;
   }
-  e.respondWith(fetch(req).catch(function(){return caches.match('index.html')}));
+  if(req.url.indexOf('script.google.com')>=0||req.url.indexOf('googleusercontent')>=0){return}
+  e.respondWith(caches.match(req).then(function(hit){return hit||fetch(req).then(function(res){
+    var copy=res.clone();
+    caches.open(CACHE).then(function(c){c.put(req,copy)});
+    return res;
+  })}));
 });
