@@ -1,1 +1,453 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>rents</title></head><body><p>placeholder</p></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إيجاراتي</title>
+<meta name="theme-color" content="#221c1e">
+<meta name="description" content="متابعة إيجارات الشقق والمحلات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--ink:#221c1e;--ink2:#6e6869;--hair:#ece8e6;--sand:#f4efec;--paper:#fff;--green:#178a5b;--greenbg:#e8f6ee;--greenbr:#bfe6d1;--amber:#b8720f;--amberbg:#fdf2e2;--amberbr:#f3dcb8;--red:#cf2f3c;--redbg:#fdecec;--redbr:#f5c9cc;--grey:#6f6a6c;--greybg:#f6f4f4;--greybr:#e6e2e1;--teal:#73a89a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--sand);font-family:system-ui,-apple-system,"Noto Sans Arabic","Segoe UI",sans-serif;color:var(--ink);padding-bottom:20px}
+.app{max-width:520px;margin:0 auto;background:var(--paper);min-height:100vh;padding:0 0 30px}
+.top{padding:16px 16px 4px}
+.top .t{font-size:22px;font-weight:800}
+.top .s{font-size:12px;color:var(--ink2);margin-top:2px}
+.monthrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.mbtn{border:1px solid var(--hair);background:#fff;border-radius:999px;width:34px;height:34px;font-size:16px;line-height:1;cursor:pointer}
+.mlab{border:1px solid var(--hair);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+.sumcard{margin:12px 16px 0;border:1px solid var(--hair);border-radius:16px;padding:13px 14px}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline}
+.sumrow .k{font-size:12px;color:var(--ink2)}
+.sumrow .v{font-size:17px;font-weight:800}
+.bar{height:7px;border-radius:99px;background:#f0ecea;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.sum3{display:flex;gap:8px;margin-top:10px}
+.sum3 div{flex:1;text-align:center;border:1px solid var(--hair);border-radius:12px;padding:7px 4px}
+.sum3 .k{font-size:10.5px;color:var(--ink2)}
+.sum3 .v{font-size:14.5px;font-weight:800;margin-top:1px}
+.chips{display:flex;gap:7px;padding:12px 16px 2px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--hair);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#5b5557;background:#fff;white-space:nowrap;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.chip.warn{color:var(--red);border-color:var(--redbr)}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 7px}
+.sec .n{font-size:13px;font-weight:800}
+.sec .c{font-size:11px;color:#9b9596}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 16px}
+.card{border-radius:15px;padding:11px 12px;border:1px solid;position:relative;cursor:pointer}
+.card .u{font-size:12.5px;font-weight:800;line-height:1.25;padding-left:14px}
+.card .tn{font-size:11px;color:var(--ink2);margin-top:3px;line-height:1.35;min-height:30px}
+.card .big{font-size:15.5px;font-weight:800;margin-top:5px}
+.card .r{font-size:10.5px;color:#8b8587;margin-top:2px}
+.card .badge{display:inline-block;font-size:9.5px;font-weight:700;border-radius:7px;padding:2px 6px;margin-top:6px}
+.card .dot{position:absolute;top:13px;left:11px;width:8px;height:8px;border-radius:99px}
+.c-paid{background:var(--greenbg);border-color:var(--greenbr)}.c-paid .big{color:var(--green)}.c-paid .dot{background:var(--green)}.c-paid .badge{background:#fff;color:var(--green);border:1px solid var(--greenbr)}
+.c-part{background:var(--amberbg);border-color:var(--amberbr)}.c-part .big{color:var(--amber)}.c-part .dot{background:#e79a24}.c-part .badge{background:#fff;color:var(--amber);border:1px solid var(--amberbr)}
+.c-due{background:var(--redbg);border-color:var(--redbr)}.c-due .big{color:var(--red)}.c-due .dot{background:var(--red)}.c-due .badge{background:#fff;color:var(--red);border:1px solid var(--redbr)}
+.c-free{background:var(--greybg);border-color:var(--greybr)}.c-free .big{color:var(--grey);font-size:13px}.c-free .dot{background:#b6b0b1}.c-free .badge{background:#fff;color:var(--grey);border:1px solid var(--greybr)}
+.empty{padding:16px;font-size:13px;color:var(--ink2)}
+.backrow{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.back{border:1px solid var(--hair);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;color:#5b5557;background:#fff;cursor:pointer;font-family:inherit}
+.dhead{padding:12px 16px 0}
+.dhead .u{font-size:20px;font-weight:800}
+.dhead .b{font-size:12px;color:#8b8587;margin-top:2px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:8px;padding:4px 8px;margin-top:8px}
+.p-paid{background:var(--greenbg);color:var(--green)}
+.p-part{background:var(--amberbg);color:var(--amber)}
+.p-due{background:var(--redbg);color:var(--red)}
+.p-free{background:var(--greybg);color:var(--grey)}
+.box{border:1px solid var(--hair);border-radius:14px;padding:11px 12px;margin:12px 16px 0}
+.box .nm{font-size:14.5px;font-weight:800}
+.box .ph{font-size:12px;color:var(--ink2);margin-top:2px;direction:ltr;text-align:right}
+.acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--hair);background:#fff;border-radius:11px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.wa{background:#25a35a;border-color:#25a35a;color:#fff}
+.btn.wide{flex:1;text-align:center}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0}
+.kv .k{color:var(--ink2)}
+.pad{padding:0 16px}
+.credit{border:1px solid var(--greenbr);background:var(--greenbg);border-radius:14px;padding:11px 12px;margin:10px 16px 0}
+.credit .t{font-size:12.5px;font-weight:800;color:var(--green)}
+.credit .d{font-size:11px;color:#3f7f63;margin-top:3px;line-height:1.5}
+.h3{font-size:13px;font-weight:800;margin:14px 16px 6px}
+.hist{border:1px solid var(--hair);border-radius:14px;overflow:hidden;margin:0 16px}
+.hrow{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #f2eeec}
+.hrow:last-child{border-bottom:0}
+.hrow .m{font-size:12.5px;font-weight:700}
+.hrow .meta{font-size:10.5px;color:#8b8587;margin-top:2px}
+.hrow .amt{font-size:12.5px;font-weight:800;color:var(--green)}
+.hrow .amt.red{color:var(--red)}
+.sheet{position:fixed;inset:0;background:rgba(34,28,30,.42);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet .panel{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:8px 16px 22px;max-height:92vh;overflow:auto}
+.grab{width:38px;height:4px;border-radius:99px;background:#e3dedc;margin:4px auto 10px}
+.panel h3{margin:0 0 10px;font-size:16px;font-weight:800}
+.field{margin-top:10px}
+.field label{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:4px}
+.field input,.field select{width:100%;border:1px solid var(--hair);border-radius:11px;padding:10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:11px;color:var(--green);margin-top:6px;line-height:1.5}
+.warnbox{font-size:11.5px;color:var(--red);margin-top:6px}
+.toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{padding:18px 16px 26px;font-size:11px;color:#9b9596;text-align:center;line-height:1.7}
+.loading{padding:16px;font-size:13px;color:var(--ink2)}
+
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="loading">بيحمّل…</div></div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbzuII5pUJfxtS5ma9YCGlIAGXEswqr_67kcf2z7D81RI0wpztY7d_gShpXICu3sG0i_Nw/exec';
+var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var CONTRACT='https://abou-khadyga.github.io/contract/';
+var HANDOFF='abo_lease_handoff';
+var KEY=(function(){try{return localStorage.getItem('abo_rent_key')||''}catch(e){return ''}})();
+var state={month:'',units:[],pays:[],today:'',filter:'all',view:'home',open:null,sheet:null,busy:false,err:'',toast:'',serverToday:''};
+var app=document.getElementById('app');
+
+function pad(n){return (n<10?'0':'')+n}
+function label(ym){var p=String(ym).split('-');return (MONTHS[Number(p[1])-1]||ym)+' '+p[0]}
+function shift(ym,d){var p=String(ym).split('-').map(Number);var dt=new Date(Date.UTC(p[0],p[1]-1+d,1));return dt.getUTCFullYear()+'-'+pad(dt.getUTCMonth()+1)}
+function money(n){return Number(n||0).toLocaleString('en-US')}
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function normPhone(p){var d=String(p||'').replace(/[^0-9]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===12&&d.indexOf('20')===0)d='0'+d.slice(2);if(d.length===10&&d.charAt(0)==='1')d='0'+d;return d}
+function telText(p){return normPhone(p)||String(p||'')}
+function waPhone(p){var d=String(p||'').replace(/[^0-9]/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);if(d.indexOf('20')===0)return d;if(d.charAt(0)==='0')return '20'+d.slice(1);if(d.length===10)return '20'+d;return d}
+function today(){return state.today||new Date().toISOString().slice(0,10)}
+function ymToday(){return today().slice(0,7)}
+
+function call(body){
+  body.k=KEY;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
+}
+function toast(m){state.toast=m;render();setTimeout(function(){state.toast='';var t=document.getElementById('toast');if(t)t.className='toast'},2200)}
+
+function load(){
+  state.busy=true;state.err='';render();
+  call({op:'board',m:state.month}).then(function(d){
+    state.busy=false;
+    if(!d||!d.ok){state.err='مشكلة في الاتصال بالسجلات';render();return}
+    state.units=d.units||[];
+    state.pays=d.payments||[];
+    state.serverToday=d.serverToday||'';
+    if(state.serverToday)state.today=state.serverToday;
+    render();
+  }).catch(function(){state.busy=false;state.err='مشكلة في الاتصال';render()});
+}
+
+function paysOf(unitId){return state.pays.filter(function(p){return String(p.unitId)===String(unitId)})}
+function paidOf(unitId,month){var s=0;paysOf(unitId).forEach(function(p){if(p.month===month)s+=Number(p.amount)||0});return s}
+function creditsOf(unitId){
+  return paysOf(unitId).filter(function(p){return p.month>state.month&&Number(p.amount)>0})
+    .sort(function(a,b){return a.month<b.month?-1:1});
+}
+function creditTotal(unitId){var s=0;creditsOf(unitId).forEach(function(p){s+=Number(p.amount)||0});return s}
+function dueDate(month,day){
+  var p=String(month).split('-');var d=Number(day)||1;
+  return new Date(Number(p[0]),Number(p[1])-1,d);
+}
+function lateDays(u,remaining){
+  if(remaining<=0)return 0;
+  if(u.status!=='مأجورة')return 0;
+  var t=new Date(today()+'T00:00:00');
+  var dd=dueDate(state.month,u.dueDay);
+  var days=Math.floor((t-dd)/86400000);
+  return days>0?days:0;
+}
+function stateOf(u){
+  var rent=Number(u.rent)||0,paid=paidOf(u.id,state.month),rem=Math.max(rent-paid,0);
+  if(u.status!=='مأجورة')return {cls:'c-free',pill:'p-free',pillText:'فاضية',big:'فاضية',rem:0,paid:paid,rent:rent};
+  if(rem<=0)return {cls:'c-paid',pill:'p-paid',pillText:'دفع كامل',big:'دفع كامل',rem:0,paid:paid,rent:rent};
+  var late=lateDays(u,rem);
+  var cls=paid>0?'c-part':'c-due';
+  return {cls:cls,pill:paid>0?'p-part':'p-due',pillText:paid>0?'دفع ناقص':'لم يدفع',big:'فاضل '+money(rem),rem:rem,paid:paid,rent:rent,late:late};
+}
+function waLink(u,amount){
+  var ph=waPhone(u.phone);if(!ph)return '';
+  var nm=(u.tenant||'').trim()||('إيجار '+u.name);
+  var txt='أهلاً '+nm+'، تذكير بإن إيجار شهر '+label(state.month)+' '+money(amount)+' جنيه حلّ موعده. شكراً.';
+  return 'https://wa.me/'+ph+'?text='+encodeURIComponent(txt);
+}
+function buildings(){var out=[];state.units.forEach(function(u){var b=String(u.building||'').trim()||'بدون عمارة';if(out.indexOf(b)<0)out.push(b)});return out}
+function byBuilding(b){return state.units.filter(function(u){return (String(u.building||'').trim()||'بدون عمارة')===b})}
+
+function summary(){
+  var due=0,col=0,late=0;
+  state.units.forEach(function(u){
+    if(u.status!=='مأجورة')return;
+    var s=stateOf(u);due+=s.rent;col+=s.paid;
+    if(s.rem>0)late++;
+  });
+  return {due:due,col:col,rem:Math.max(due-col,0),late:late,pct:due>0?Math.round(col/due*100):0};
+}
+function card(u){
+  var s=stateOf(u);
+  var badges=[];
+  if(s.cls!=='c-free'){
+    var cr=creditsOf(u.id);
+    if(cr.length){
+      var last=cr[cr.length-1];
+      badges.push('<div class="badge" style="background:#fff;color:#178a5b;border:1px solid #bfe6d1">رصيد '+label(last.month).split(' ')[0]+' '+money(creditTotal(u.id))+'</div>');
+    } else if(s.late>0){badges.push('<div class="badge">متأخر '+s.late+' يوم</div>')}
+  } else {badges.push('<div class="badge">جاهزة للتأجير</div>')}
+  var rentLine=s.cls==='c-free'?'':'<div class="r">الإيجار '+money(s.rent)+' ج.م</div>';
+  return '<div class="card '+s.cls+'" data-open="'+esc(u.id)+'">'
+    +'<div class="dot"></div>'
+    +'<div class="u">'+esc(u.name)+'</div>'
+    +'<div class="tn">'+esc(u.tenant||'مفيش مستأجر')+'</div>'
+    +'<div class="big">'+s.big+'</div>'+rentLine+badges.join('')+'</div>';
+}
+function visible(u){
+  var s=stateOf(u);
+  if(state.filter==='late')return s.rem>0&&u.status==='مأجورة';
+  if(state.filter==='paid')return u.status==='مأجورة'&&s.rem<=0;
+  if(state.filter==='free')return u.status!=='مأجورة';
+  return true;
+}
+function home(){
+  var sm=summary();
+  var counts={all:state.units.length,late:0,paid:0,free:0};
+  state.units.forEach(function(u){var s=stateOf(u);if(u.status!=='مأجورة')counts.free++;else if(s.rem>0)counts.late++;else counts.paid++});
+  var html='<div class="top"><div class="t">إيجاراتي</div><div class="s">'+state.units.length+' وحدات · '+buildings().length+' عمارات</div>'
+    +'<div class="monthrow"><button class="mbtn" data-nav="-1">‹</button><div class="mlab">'+label(state.month)+'</div><button class="mbtn" data-nav="1">›</button></div></div>'
+    +'<div class="sumcard"><div class="sumrow"><div class="k">اتحصّل من المستحق</div><div class="v">'+money(sm.col)+' <span style="font-weight:400;font-size:12px;color:#8b8587">من '+money(sm.due)+'</span></div></div>'
+    +'<div class="bar"><i style="width:'+sm.pct+'%"></i></div>'
+    +'<div class="sum3"><div><div class="k">اتحصّل</div><div class="v" style="color:#178a5b">'+money(sm.col)+'</div></div>'
+    +'<div><div class="k">لسه</div><div class="v" style="color:#cf2f3c">'+money(sm.rem)+'</div></div>'
+    +'<div><div class="k">متأخرين</div><div class="v">'+sm.late+'</div></div></div></div>'
+    +'<div class="chips">'
+    +'<button class="chip'+(state.filter==='all'?' on':'')+'" data-filter="all">الكل '+counts.all+'</button>'
+    +'<button class="chip warn'+(state.filter==='late'?' on':'')+'" data-filter="late">متأخر '+counts.late+'</button>'
+    +'<button class="chip'+(state.filter==='paid'?' on':'')+'" data-filter="paid">مدفوع '+counts.paid+'</button>'
+    +'<button class="chip'+(state.filter==='free'?' on':'')+'" data-filter="free">فاضي '+counts.free+'</button>'
+    +'</div>';
+  var any=false;
+  buildings().forEach(function(b){
+    var us=byBuilding(b).filter(visible);
+    if(!us.length)return;
+    any=true;
+    html+='<div class="sec"><div class="n">'+esc(b)+'</div><div class="c">'+us.length+' وحدات</div></div><div class="grid">';
+    us.forEach(function(u){html+=card(u)});
+    html+='</div>';
+  });
+  if(!any)html+='<div class="empty">مفيش وحدات في الفلتر ده.</div>';
+  html+='<div class="foot">دوس على أي مربع تشوف بيان الوحدة كامل</div>';
+  return html;
+}
+
+function detail(u){
+  var s=stateOf(u);
+  var cr=creditsOf(u.id);
+  var wa=s.rem>0?waLink(u,s.rem):'';
+  var html='<div class="backrow"><button class="back" data-home="1">→ كل الوحدات</button><div style="font-size:12px;color:#9b9596">'+label(state.month)+'</div></div>'
+    +'<div class="dhead"><div class="u">'+esc(u.name)+'</div><div class="b">'+esc(u.building||'')+'</div><div class="pill '+s.pill+'">'+s.pillText+'</div></div>'
+    +'<div class="box"><div class="nm">'+esc(u.tenant||'مفيش مستأجر')+'</div><div class="ph">'+esc(telText(u.phone)||'مفيش رقم')+'</div>'
+    +'<div class="acts">'
+    +(u.phone?'<a class="btn wa" href="tel:'+esc(telText(u.phone))+'">اتصال</a>':'')
+    +(u.phone?'<a class="btn" href="https://wa.me/'+waPhone(u.phone)+'" target="_blank" rel="noopener">واتساب</a>':'')
+    +'<button class="btn" data-contract="'+esc(u.id)+'">عقد الإيجار</button>'
+    +'</div></div>'
+    +'<div class="pad" style="margin-top:10px">'
+    +'<div class="kv"><span class="k">الإيجار الشهري</span><b>'+money(s.rent)+' ج.م</b></div>'
+    +'<div class="kv"><span class="k">يوم الاستحقاق</span><b>'+(u.dueDay?esc(u.dueDay)+' من الشهر':'—')+'</b></div>'
+    +'<div class="kv"><span class="k">مدفوع '+label(state.month)+'</span><b style="color:#178a5b">'+money(s.paid)+' ج.م</b></div>'
+    +'<div class="kv"><span class="k">فاضل '+label(state.month)+'</span><b style="color:'+(s.rem>0?'#cf2f3c':'#178a5b')+'">'+money(s.rem)+' ج.م</b></div>'
+    +(u.leaseFrom||u.leaseTo?'<div class="kv"><span class="k">مدة العقد</span><b>'+esc(u.leaseFrom||'—')+' ← '+esc(u.leaseTo||'—')+'</b></div>':'')
+    +'</div>';
+  if(cr.length){
+    html+='<div class="credit"><div class="t">رصيد مقدم: '+money(creditTotal(u.id))+' ج.م</div><div class="d">'
+      +cr.map(function(p){return 'لشهر '+label(p.month)+' — هيتخصم لوحده أول ما الشهر يبدأ'}).join('<br>')+'</div></div>';
+  }
+  var hist=paysOf(u.id).slice().sort(function(a,b){return a.month<b.month?1:-1}).slice(0,8);
+  html+='<div class="h3">السجل</div>';
+  if(!hist.length){html+='<div class="empty">مفيش دفعات مسجلة.</div>'}
+  else{
+    html+='<div class="hist">';
+    hist.forEach(function(p){
+      var late=p.month>state.month?'رصيد مقدم':(p.method||'');
+      html+='<div class="hrow"><div><div class="m">'+label(p.month)+'</div><div class="meta">'+esc(late)+(p.paidAt?' · '+esc(p.paidAt):'')+'</div></div><div class="amt">'+money(p.amount)+'</div></div>';
+    });
+    html+='</div>';
+  }
+  html+='<div class="acts" style="margin:14px 16px 22px">'
+    +(u.status==='مأجورة'?'<button class="btn pri wide" data-pay="'+esc(u.id)+'">تسجيل الدفع</button>':'')
+    +'<button class="btn wide" data-edit="'+esc(u.id)+'">تعديل الوحدة</button></div>';
+  if(wa)html+='<div class="acts" style="margin:0 16px 22px"><a class="btn wa wide" href="'+esc(wa)+'" target="_blank" rel="noopener">رسالة واتساب للمطالبة بالمتأخر</a></div>';
+  return html;
+}
+function monthOptions(){
+  var opts=[state.month,shift(state.month,1),shift(state.month,2)];
+  var html='';
+  opts.forEach(function(m,i){
+    html+='<option value="'+m+'">'+label(m)+(i===0?'':' — رصيد مقدم')+'</option>';
+  });
+  return html;
+}
+function paySheet(u){
+  var s=stateOf(u);
+  var def=s.rem>0?s.rem:s.rent;
+  return '<div class="sheet" data-closebg="1"><div class="panel"><div class="grab"></div>'
+    +'<h3>دفعة '+esc(u.name)+'</h3>'
+    +'<div class="kv"><span class="k">المستأجر</span><b>'+esc(u.tenant||'—')+'</b></div>'
+    +'<div class="kv"><span class="k">الإيجار / مدفوع / فاضل</span><b>'+money(s.rent)+' / '+money(s.paid)+' / '+money(s.rem)+'</b></div>'
+    +'<div class="field"><label>الدفعة دي لشهر</label><select id="f-month">'+monthOptions()+'</select><div class="note" id="f-monthnote" style="display:none">هتتحفظ كرصيد مقدم، وهتتخصم لوحدها أول ما الشهر ده يبدأ.</div></div>'
+    +'<div class="field"><label>المبلغ</label><input id="f-amount" inputmode="numeric" value="'+def+'"></div>'
+    +'<div class="field"><label>طريقة الدفع</label><select id="f-method"><option>كاش</option><option>فودافون كاش</option><option>تحويل بنكي</option></select></div>'
+    +'<div class="field"><label>تاريخ الدفع</label><input id="f-date" type="date" value="'+today()+'"></div>'
+    +'<div class="acts" style="margin-top:14px"><button class="btn pri wide" data-savepay="'+esc(u.id)+'">حفظ الدفعة</button><button class="btn" data-close="1">إلغاء</button></div>'
+    +'</div></div>';
+}
+function editSheet(u){
+  var on=u.status==='مأجورة';
+  return '<div class="sheet" data-closebg="1"><div class="panel"><div class="grab"></div>'
+    +'<h3>تعديل '+esc(u.name)+'</h3>'
+    +'<div class="field"><label>اسم المستأجر</label><input id="e-tenant" value="'+esc(u.tenant||'')+'"></div>'
+    +'<div class="field"><label>رقم التليفون</label><input id="e-phone" inputmode="tel" value="'+esc(telText(u.phone))+'"></div>'
+    +'<div class="two"><div class="field"><label>الإيجار</label><input id="e-rent" inputmode="numeric" value="'+(Number(u.rent)||0)+'"></div>'
+    +'<div class="field"><label>يوم الاستحقاق</label><input id="e-due" inputmode="numeric" value="'+(Number(u.dueDay)||1)+'"></div></div>'
+    +'<div class="two"><div class="field"><label>بداية الإيجار</label><input id="e-from" type="date" value="'+esc(u.leaseFrom||'')+'"></div>'
+    +'<div class="field"><label>نهاية الإيجار</label><input id="e-to" type="date" value="'+esc(u.leaseTo||'')+'"></div></div>'
+    +'<div class="field"><label>حالة الوحدة</label><select id="e-status"><option'+(on?' selected':'')+'>مأجورة</option><option'+(!on?' selected':'')+'>فاضية</option></select></div>'
+    +(KEY
+      ?'<div class="field"><label>الرقم القومي</label><input id="e-nid" inputmode="numeric" maxlength="14" value="'+esc(u.nationalId||'')+'"></div>'
+       +'<div class="field"><label>صورة بطاقة الرقم القومي</label><input type="file" accept="image/*" capture="environment" id="e-idimg"><div class="note" id="e-idstate">'+(u.idImg?'محفوظة':'مفيش صورة محفوظة')+'</div></div>'
+      :'<div class="field"><label>بيانات البطاقة (محمية)</label><div class="note" style="color:#6e6869">الرقم القومي وصورة البطاقة مقفولين.</div><button class="btn" data-askkey="1">فتح بمفتاح</button></div>')
+    +'<div class="acts" style="margin-top:14px"><button class="btn pri wide" data-saveunit="'+esc(u.id)+'">حفظ</button><button class="btn" data-close="1">إلغاء</button></div>'
+    +'<div class="acts"><button class="btn wide" data-vacate="'+esc(u.id)+'">تفضي الوحدة</button></div>'
+    +'</div></div>';
+}
+function render(){
+  var u=state.open?state.units.filter(function(x){return String(x.id)===String(state.open)})[0]:null;
+  var html=state.view==='detail'&&u?detail(u):home();
+  app.innerHTML=html+(state.sheet==='pay'&&u?paySheet(u):'')+(state.sheet==='edit'&&u?editSheet(u):'')
+    +(state.busy?'<div class="loading">بيحمّل…</div>':'')
+    +(state.err?'<div class="empty" style="color:#cf2f3c">'+esc(state.err)+'</div>':'')
+    +'<div class="toast'+(state.toast?' on':'')+'" id="toast">'+esc(state.toast)+'</div>';
+}
+function val(id){var e=document.getElementById(id);return e?e.value:''}
+function unitById(id){return state.units.filter(function(x){return String(x.id)===String(id)})[0]||null}
+function shrink(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=1400,w=img.width,h=img.height;
+      if(w>max||h>max){var s=Math.min(max/w,max/h);w=Math.round(w*s);h=Math.round(h*s)}
+      var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      try{cv.getContext('2d').drawImage(img,0,0,w,h);cb(cv.toDataURL('image/jpeg',0.75))}catch(e){cb(null)}
+    };
+    img.onerror=function(){cb(null)};
+    img.src=fr.result;
+  };
+  fr.onerror=function(){cb(null)};
+  fr.readAsDataURL(file);
+}
+function handoff(u){
+  try{
+    localStorage.removeItem(HANDOFF);
+    localStorage.setItem(HANDOFF,JSON.stringify({v:1,ts:Date.now(),
+      type:String(u.name||'').indexOf('محل')===0?'shop':'flat',
+      tenant:u.tenant||'',unit:u.name||'',building:u.building||'',
+      rent:Number(u.rent)||0,day:Number(u.dueDay)||1,phone:normPhone(u.phone),
+      fromDate:u.leaseFrom||'',toDate:u.leaseTo||'',nationalId:u.nationalId||''}));
+  }catch(e){}
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-open],[data-home],[data-nav],[data-filter],[data-pay],[data-edit],[data-close],[data-closebg],[data-contract],[data-askkey]');
+  if(!t)return;
+  var d=t.dataset;
+  if(d.open){state.open=d.open;state.view='detail';state.sheet=null;render();window.scrollTo(0,0);return}
+  if(d.home){state.view='home';state.open=null;state.sheet=null;render();window.scrollTo(0,0);return}
+  if(d.nav){state.month=shift(state.month,Number(d.nav));state.open=null;state.view='home';load();return}
+  if(d.filter){state.filter=d.filter;render();return}
+  if(d.pay){state.sheet='pay';render();return}
+  if(d.edit){state.sheet='edit';render();return}
+  if(d.close){state.sheet=null;render();return}
+  if(d.closebg){if(ev.target===t){state.sheet=null;render()}return}
+  if(d.contract){var cu=unitById(d.contract);if(cu)handoff(cu);return}
+  if(d.askkey){
+    var k=window.prompt('مفتاح الحماية (بيتكتب مرة واحدة على جهازك):','');
+    if(k===null)return;
+    KEY=String(k||'').trim();
+    try{if(KEY)localStorage.setItem('abo_rent_key',KEY);else localStorage.removeItem('abo_rent_key')}catch(e){}
+    load();return;
+  }
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-savepay]');
+  if(!t)return;
+  var u=unitById(t.dataset.savepay);if(!u)return;
+  var m=val('f-month'),amount=val('f-amount'),method=val('f-method'),paidAt=val('f-date');
+  if(amount===''||isNaN(Number(amount))){state.err='اكتب المبلغ';render();return}
+  state.busy=true;state.err='';state.sheet=null;render();
+  call({op:'savePayment',m:m,p:{unitId:u.id,month:m,amount:amount,method:method,paidAt:paidAt,note:''}}).then(function(r){
+    state.busy=false;
+    if(!r||!r.ok){state.err='حفظ الدفعة فشل';render();return}
+    var isCredit=m>state.month;
+    load();
+    setTimeout(function(){toast(isCredit?('اتسجلت كرصيد مقدم لشهر '+label(m)):'اتسجلت الدفعة')},500);
+  }).catch(function(){state.busy=false;state.err='حفظ الدفعة فشل';render()});
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-saveunit]');
+  if(!t)return;
+  var eu=unitById(t.dataset.saveunit);if(!eu)return;
+  var body={id:eu.id,building:eu.building,name:eu.name,tenant:val('e-tenant'),phone:normPhone(val('e-phone')),
+    rent:val('e-rent'),dueDay:val('e-due'),status:val('e-status'),
+    leaseFrom:val('e-from'),leaseTo:val('e-to')};
+  if(KEY)body.nationalId=String(val('e-nid')).replace(/[^0-9]/g,'');
+  state.busy=true;state.err='';state.sheet=null;render();
+  call({op:'saveUnit',m:state.month,u:body}).then(function(r){
+    state.busy=false;
+    if(!r||!r.ok){state.err='الحفظ فشل';render();return}
+    state.units=r.units||state.units;render();toast('اتحفظ');
+  }).catch(function(){state.busy=false;state.err='الحفظ فشل';render()});
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-vacate]');
+  if(!t)return;
+  var vu=unitById(t.dataset.vacate);if(!vu)return;
+  if(!window.confirm('تفضي الوحدة '+vu.name+'؟ الدفعات القديمة هتفضل زي ما هي.'))return;
+  var vb={id:vu.id,building:vu.building,name:vu.name,tenant:'',phone:'',rent:vu.rent,dueDay:vu.dueDay,status:'فاضية'};
+  state.busy=true;state.sheet=null;render();
+  call({op:'saveUnit',m:state.month,u:vb}).then(function(r){
+    state.busy=false;
+    if(!r||!r.ok){state.err='فشل';render();return}
+    state.units=r.units||state.units;render();toast('الوحدة بقت فاضية');
+  }).catch(function(){state.busy=false;state.err='فشل';render()});
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t&&t.id==='f-month'){
+    var note=document.getElementById('f-monthnote');
+    if(note)note.style.display=t.value>state.month?'block':'none';
+    return;
+  }
+  if(t&&t.id==='e-idimg'&&t.files&&t.files[0]){
+    var st=document.getElementById('e-idstate');
+    if(st)st.textContent='بيجهّز الصورة…';
+    var u=unitById(state.open);
+    shrink(t.files[0],function(data){
+      if(!data){if(st)st.textContent='الصورة مش مقروءة';return}
+      call({op:'saveIdImage',u:{id:u.id,tenant:u.tenant||''},img:String(data).split(',')[1]||data,mime:'image/jpeg'}).then(function(r){
+        if(!r||!r.ok){if(st)st.textContent='الصورة مش اتحفظت'+(r&&r.e?' ('+r.e+')':'');return}
+        if(st)st.textContent='الصورة اتحفظت';u.idImg=1;toast('صورة البطاقة اتحفظت');
+      }).catch(function(){if(st)st.textContent='الصورة مش اتحفظت'});
+    });
+  }
+});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+state.month=ymToday();
+render();
+load();
+
+</script>
+</body>
+</html>
