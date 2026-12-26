@@ -108,7 +108,7 @@ var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يو
 var CONTRACT='https://abou-khadyga.github.io/contract/';
 var HANDOFF='abo_lease_handoff';
 var KEY=(function(){try{return localStorage.getItem('abo_rent_key')||''}catch(e){return ''}})();
-var state={month:'',units:[],pays:[],today:'',filter:'all',view:'home',open:null,sheet:null,busy:false,err:'',toast:'',serverToday:''};
+var state={month:'',units:[],pays:[],today:'',filter:'all',view:'home',open:null,sheet:null,busy:false,cached:false,err:'',toast:'',serverToday:''};
 var app=document.getElementById('app');
 
 function pad(n){return (n<10?'0':'')+n}
@@ -128,17 +128,23 @@ function call(body){
 }
 function toast(m){state.toast=m;render();setTimeout(function(){state.toast='';var t=document.getElementById('toast');if(t)t.className='toast'},2200)}
 
+function cacheKey(m){return 'abo_rent_board_'+m}
+function readCache(m){try{var s=localStorage.getItem(cacheKey(m));return s?JSON.parse(s):null}catch(e){return null}}
+function writeCache(m,d){try{localStorage.setItem(cacheKey(m),JSON.stringify(d))}catch(e){}}
 function load(){
+  var c=readCache(state.month);
+  if(c&&c.units&&c.units.length){state.units=c.units;state.pays=c.pays||[];if(c.today)state.today=c.today;state.cached=true}
   state.busy=true;state.err='';render();
   call({op:'board',m:state.month}).then(function(d){
-    state.busy=false;
-    if(!d||!d.ok){state.err='مشكلة في الاتصال بالسجلات';render();return}
+    state.busy=false;state.cached=false;
+    if(!d||!d.ok){if(!state.units.length)state.err='مشكلة في الاتصال بالسجلات';render();return}
     state.units=d.units||[];
     state.pays=d.payments||[];
     state.serverToday=d.serverToday||'';
     if(state.serverToday)state.today=state.serverToday;
+    writeCache(state.month,{units:state.units,pays:state.pays,today:state.today});
     render();
-  }).catch(function(){state.busy=false;state.err='مشكلة في الاتصال';render()});
+  }).catch(function(){state.busy=false;state.cached=false;if(!state.units.length)state.err='مشكلة في الاتصال';render()});
 }
 
 function paysOf(unitId){return state.pays.filter(function(p){return String(p.unitId)===String(unitId)})}
@@ -236,7 +242,7 @@ function home(){
     us.forEach(function(u){html+=card(u)});
     html+='</div>';
   });
-  if(!any)html+='<div class="empty">مفيش وحدات في الفلتر ده.</div>';
+  if(!any&&!state.busy)html+='<div class="empty">مفيش وحدات في الفلتر ده.</div>';
   html+='<div class="foot">دوس على أي مربع تشوف بيان الوحدة كامل</div>';
   return html;
 }
@@ -326,7 +332,7 @@ function render(){
   var u=state.open?state.units.filter(function(x){return String(x.id)===String(state.open)})[0]:null;
   var html=state.view==='detail'&&u?detail(u):home();
   app.innerHTML=html+(state.sheet==='pay'&&u?paySheet(u):'')+(state.sheet==='edit'&&u?editSheet(u):'')
-    +(state.busy?'<div class="loading">بيحمّل…</div>':'')
+    +(state.busy&&!state.units.length?'<div class="loading">بيحمّل…</div>':'')
     +(state.err?'<div class="empty" style="color:#cf2f3c">'+esc(state.err)+'</div>':'')
     +'<div class="toast'+(state.toast?' on':'')+'" id="toast">'+esc(state.toast)+'</div>';
 }
