@@ -97,6 +97,9 @@ body{background:var(--sand);font-family:system-ui,-apple-system,"Noto Sans Arabi
 .toast.on{opacity:1}
 .foot{padding:18px 16px 26px;font-size:11px;color:#9b9596;text-align:center;line-height:1.7}
 .loading{padding:16px;font-size:13px;color:var(--ink2)}
+.addwrap{margin:12px 16px 0}
+.addbtn{width:100%;padding:12px;font-size:13.5px;border-radius:13px}
+.btn.danger{background:#fff;border-color:#f0c9cd;color:#cf2f3c}
 
 </style>
 </head>
@@ -227,6 +230,7 @@ function home(){
     +'<div class="sum3"><div><div class="k">اتحصّل</div><div class="v" style="color:#178a5b">'+money(sm.col)+'</div></div>'
     +'<div><div class="k">لسه</div><div class="v" style="color:#cf2f3c">'+money(sm.rem)+'</div></div>'
     +'<div><div class="k">متأخرين</div><div class="v">'+sm.late+'</div></div></div></div>'
+    +'<div class="addwrap"><button class="btn pri wide addbtn" data-add="1">+ إضافة وحدة جديدة</button></div>'
     +'<div class="chips">'
     +'<button class="chip'+(state.filter==='all'?' on':'')+'" data-filter="all">الكل '+counts.all+'</button>'
     +'<button class="chip warn'+(state.filter==='late'?' on':'')+'" data-filter="late">متأخر '+counts.late+'</button>'
@@ -309,6 +313,24 @@ function paySheet(u){
     +'<div class="acts" style="margin-top:14px"><button class="btn pri wide" data-savepay="'+esc(u.id)+'">حفظ الدفعة</button><button class="btn" data-close="1">إلغاء</button></div>'
     +'</div></div>';
 }
+function addSheet(){
+  var opts=buildings().map(function(b){return '<option value="'+esc(b)+'">'+esc(b)+'</option>'}).join('')
+    +'<option value="__new">+ عمارة جديدة…</option>';
+  return '<div class="sheet" data-closebg="1"><div class="panel"><div class="grab"></div>'
+    +'<h3>وحدة جديدة</h3>'
+    +'<div class="field"><label>العمارة</label><select id="a-building">'+opts+'</select></div>'
+    +'<div class="field" id="a-newwrap" style="display:none"><label>اسم العمارة الجديدة</label><input id="a-newbuilding" placeholder="مثال: عمارة شارع السمك"></div>'
+    +'<div class="field"><label>اسم الوحدة</label><input id="a-name" placeholder="مثال: شقة الدور الرابع"></div>'
+    +'<div class="field"><label>حالة الوحدة</label><select id="a-status"><option>مأجورة</option><option>فاضية</option></select></div>'
+    +'<div class="field"><label>اسم المستأجر</label><input id="a-tenant" placeholder="سيبه فاضي لو الوحدة فاضية"></div>'
+    +'<div class="field"><label>رقم التليفون</label><input id="a-phone" inputmode="tel" placeholder="01xxxxxxxxx"></div>'
+    +'<div class="two"><div class="field"><label>الإيجار الشهري</label><input id="a-rent" inputmode="numeric" value="0"></div>'
+    +'<div class="field"><label>يوم الاستحقاق</label><input id="a-due" inputmode="numeric" value="1"></div></div>'
+    +'<div class="two"><div class="field"><label>بداية الإيجار</label><input id="a-from" type="date" value="'+today()+'"></div>'
+    +'<div class="field"><label>نهاية الإيجار</label><input id="a-to" type="date" value=""></div></div>'
+    +'<div class="acts" style="margin-top:14px"><button class="btn pri wide" data-saveadd="1">حفظ الوحدة</button><button class="btn" data-close="1">إلغاء</button></div>'
+    +'</div></div>';
+}
 function editSheet(u){
   var on=u.status==='مأجورة';
   return '<div class="sheet" data-closebg="1"><div class="panel"><div class="grab"></div>'
@@ -326,12 +348,13 @@ function editSheet(u){
       :'<div class="field"><label>بيانات البطاقة (محمية)</label><div class="note" style="color:#6e6869">الرقم القومي وصورة البطاقة مقفولين.</div><button class="btn" data-askkey="1">فتح بمفتاح</button></div>')
     +'<div class="acts" style="margin-top:14px"><button class="btn pri wide" data-saveunit="'+esc(u.id)+'">حفظ</button><button class="btn" data-close="1">إلغاء</button></div>'
     +'<div class="acts"><button class="btn wide" data-vacate="'+esc(u.id)+'">تفضي الوحدة</button></div>'
+    +'<div class="acts"><button class="btn wide danger" data-del="'+esc(u.id)+'">حذف الوحدة نهائي</button></div>'
     +'</div></div>';
 }
 function render(){
   var u=state.open?state.units.filter(function(x){return String(x.id)===String(state.open)})[0]:null;
   var html=state.view==='detail'&&u?detail(u):home();
-  app.innerHTML=html+(state.sheet==='pay'&&u?paySheet(u):'')+(state.sheet==='edit'&&u?editSheet(u):'')
+  app.innerHTML=html+(state.sheet==='pay'&&u?paySheet(u):'')+(state.sheet==='edit'&&u?editSheet(u):'')+(state.sheet==='add'?addSheet():'')
     +(state.busy&&!state.units.length?'<div class="loading">بيحمّل…</div>':'')
     +(state.err?'<div class="empty" style="color:#cf2f3c">'+esc(state.err)+'</div>':'')
     +'<div class="toast'+(state.toast?' on':'')+'" id="toast">'+esc(state.toast)+'</div>';
@@ -365,7 +388,7 @@ function handoff(u){
   }catch(e){}
 }
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-open],[data-home],[data-nav],[data-filter],[data-pay],[data-edit],[data-close],[data-closebg],[data-contract],[data-askkey]');
+  var t=ev.target.closest('[data-open],[data-home],[data-nav],[data-filter],[data-pay],[data-edit],[data-add],[data-close],[data-closebg],[data-contract],[data-askkey]');
   if(!t)return;
   var d=t.dataset;
   if(d.open){state.open=d.open;state.view='detail';state.sheet=null;render();window.scrollTo(0,0);return}
@@ -374,6 +397,7 @@ document.addEventListener('click',function(ev){
   if(d.filter){state.filter=d.filter;render();return}
   if(d.pay){state.sheet='pay';render();return}
   if(d.edit){state.sheet='edit';render();return}
+  if(d.add){state.sheet='add';render();return}
   if(d.close){state.sheet=null;render();return}
   if(d.closebg){if(ev.target===t){state.sheet=null;render()}return}
   if(d.contract){var cu=unitById(d.contract);if(cu)handoff(cu);return}
@@ -399,6 +423,47 @@ document.addEventListener('click',function(ev){
     load();
     setTimeout(function(){toast(isCredit?('اتسجلت كرصيد مقدم لشهر '+label(m)):'اتسجلت الدفعة')},500);
   }).catch(function(){state.busy=false;state.err='حفظ الدفعة فشل';render()});
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t&&t.id==='a-building'){
+    var w=document.getElementById('a-newwrap');
+    if(w)w.style.display=(t.value==='__new')?'block':'none';
+  }
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-saveadd]');
+  if(!t)return;
+  var ab=val('a-building');
+  if(ab==='__new')ab=String(val('a-newbuilding')||'').trim();
+  var an=String(val('a-name')||'').trim();
+  if(!ab){state.err='اختار العمارة أو اكتب اسمها';render();return}
+  if(!an){state.err='اكتب اسم الوحدة';render();return}
+  var body={id:'',building:ab,name:an,tenant:val('a-tenant'),phone:normPhone(val('a-phone')),
+    rent:val('a-rent'),dueDay:val('a-due'),status:val('a-status'),
+    leaseFrom:val('a-from'),leaseTo:val('a-to')};
+  state.busy=true;state.err='';state.sheet=null;state.filter='all';render();
+  call({op:'saveUnit',m:state.month,u:body}).then(function(r){
+    state.busy=false;
+    if(!r||!r.ok){state.err='حفظ الوحدة فشل';render();return}
+    var nid=r.savedId||'';
+    if(nid){state.open=nid;state.view='detail'}
+    load();
+    setTimeout(function(){toast('اتضافت الوحدة')},400);
+  }).catch(function(){state.busy=false;state.err='حفظ الوحدة فشل';render()});
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-del]');
+  if(!t)return;
+  var du=unitById(t.dataset.del);if(!du)return;
+  if(!window.confirm('حذف الوحدة «'+du.name+'» نهائي؟'))return;
+  if(!window.confirm('متأكد؟ هتتشال الوحدة وكل دفعاتها من السجل. مفيش رجوع.'))return;
+  state.busy=true;state.err='';state.sheet=null;render();
+  call({op:'deleteUnit',m:state.month,id:du.id}).then(function(r){
+    state.busy=false;
+    if(!r||!r.ok){state.err='الحذف فشل';render();return}
+    state.open=null;state.view='home';load();toast('اتحذفت الوحدة');
+  }).catch(function(){state.busy=false;state.err='الحذف فشل';render()});
 });
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-saveunit]');
